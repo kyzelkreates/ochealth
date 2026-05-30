@@ -4,48 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OccHealth Pro — Occupational Health Platform</title>
-  <link rel="manifest" href="/oh/pwa/manifest.json" />
+  <link rel="manifest" href="oh/pwa/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="oh/ui/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
   <style>
-    /* ── LOGIN SCREEN ── */
+    /* Spinner keyframes needed BEFORE dashboard.css loads */
+    @keyframes ohp-spin { to { transform: rotate(360deg); } }
+
     .ohp-login-wrap {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
       background: linear-gradient(135deg, #1a56db 0%, #0d9488 100%);
     }
     .ohp-login-card {
-      background: #fff; border-radius: 16px; padding: 2.5rem;
-      width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      background:#fff; border-radius:16px; padding:2.5rem;
+      width:100%; max-width:440px; box-shadow:0 20px 60px rgba(0,0,0,.22);
     }
-    .ohp-login-logo { text-align: center; margin-bottom: 2rem; }
-    .ohp-login-logo-icon { width: 64px; height: 64px; background: #1a56db; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto .75rem; }
-    .ohp-login-logo-name { font-size: 1.4rem; font-weight: 800; color: #1a202c; }
-    .ohp-login-logo-sub  { font-size: .8rem; color: #718096; margin-top: .2rem; }
-    .ohp-login-roles { display: grid; gap: .75rem; margin-top: 1.5rem; }
+    .ohp-login-logo      { text-align:center; margin-bottom:2rem; }
+    .ohp-login-logo-icon { width:64px; height:64px; background:#1a56db; border-radius:14px;
+                           display:flex; align-items:center; justify-content:center;
+                           font-size:2rem; margin:0 auto .75rem; }
+    .ohp-login-logo-name { font-family:'Inter',system-ui,sans-serif; font-size:1.4rem; font-weight:800; color:#1a202c; }
+    .ohp-login-logo-sub  { font-family:'Inter',system-ui,sans-serif; font-size:.8rem; color:#718096; margin-top:.2rem; }
+    .ohp-login-roles     { display:grid; gap:.75rem; margin-top:1.5rem; }
     .ohp-role-btn {
-      display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem;
-      border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer;
-      transition: all .15s; background: #f7f9fc; text-align: left;
+      display:flex; align-items:center; gap:1rem; padding:1rem 1.25rem;
+      border:1.5px solid #e2e8f0; border-radius:10px; cursor:pointer;
+      transition:all .15s; background:#f7f9fc; text-align:left; width:100%;
+      font-family:'Inter',system-ui,sans-serif;
     }
-    .ohp-role-btn:hover { border-color: #1a56db; background: #ebf2ff; }
-    .ohp-role-btn-icon { font-size: 1.5rem; flex-shrink: 0; }
-    .ohp-role-btn-name { font-weight: 700; font-size: .9rem; color: #1a202c; }
-    .ohp-role-btn-desc { font-size: .75rem; color: #718096; margin-top: .1rem; }
-    .ohp-login-note { font-size: .72rem; color: #a0aec0; text-align: center; margin-top: 1.25rem; }
-    .ohp-login-loader { text-align: center; padding: 1.5rem; }
-    .ohp-login-loader p { color: #718096; font-size: .9rem; margin-top: .75rem; }
+    .ohp-role-btn:hover   { border-color:#1a56db; background:#ebf2ff; }
+    .ohp-role-btn-icon    { font-size:1.5rem; flex-shrink:0; }
+    .ohp-role-btn-name    { font-weight:700; font-size:.9rem; color:#1a202c; }
+    .ohp-role-btn-desc    { font-size:.75rem; color:#718096; margin-top:.1rem; }
+    .ohp-login-note       { font-family:'Inter',system-ui,sans-serif; font-size:.72rem; color:#a0aec0; text-align:center; margin-top:1.25rem; }
+    .ohp-login-loader     { text-align:center; padding:2rem 1rem; font-family:'Inter',system-ui,sans-serif; }
+    .ohp-login-loader p   { color:#718096; font-size:.9rem; margin-top:.75rem; }
+    .ohp-login-spinner    { width:40px; height:40px; border:3px solid #e2e8f0; border-top-color:#1a56db;
+                            border-radius:50%; animation:ohp-spin .7s linear infinite; margin:0 auto; }
 
-    /* ── FULL APP ── */
-    #ohp-app { height: 100vh; display: none; }
-    #ohp-app.visible { display: block; }
+    #ohp-app { height:100vh; display:none; }
+    #ohp-app.visible { display:block; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
-<!-- LOGIN / ROLE SELECT -->
 <div id="ohp-login" class="ohp-login-wrap">
   <div class="ohp-login-card">
     <div class="ohp-login-logo">
@@ -54,90 +60,129 @@
       <div class="ohp-login-logo-sub">Occupational Health Management Platform</div>
     </div>
     <div id="login-content">
-      <p style="font-size:.85rem;color:#718096;text-align:center;margin-bottom:.25rem">Select your role to enter the demo</p>
+      <p style="font-size:.85rem;color:#718096;text-align:center;margin-bottom:.25rem;font-family:'Inter',system-ui,sans-serif">Select your role to enter the demo</p>
       <div class="ohp-login-roles">
         <button class="ohp-role-btn" onclick="window._ohpLogin('oh_clinician')">
-          <div class="ohp-role-btn-icon">🩺</div>
-          <div>
-            <div class="ohp-role-btn-name">OH Clinician</div>
-            <div class="ohp-role-btn-desc">Full clinical dashboard — cases, alerts, AI analysis, reports</div>
-          </div>
+          <span class="ohp-role-btn-icon">🩺</span>
+          <span><span class="ohp-role-btn-name">OH Clinician</span><br><span class="ohp-role-btn-desc">Full clinical dashboard — cases, alerts, AI analysis, reports</span></span>
         </button>
         <button class="ohp-role-btn" onclick="window._ohpLogin('hr_manager')">
-          <div class="ohp-role-btn-icon">👔</div>
-          <div>
-            <div class="ohp-role-btn-name">HR Manager</div>
-            <div class="ohp-role-btn-desc">Absence, compliance, RTW, workforce overview</div>
-          </div>
+          <span class="ohp-role-btn-icon">👔</span>
+          <span><span class="ohp-role-btn-name">HR Manager</span><br><span class="ohp-role-btn-desc">Absence, compliance, RTW, workforce overview</span></span>
         </button>
         <button class="ohp-role-btn" onclick="window._ohpLogin('site_manager')">
-          <div class="ohp-role-btn-icon">🏭</div>
-          <div>
-            <div class="ohp-role-btn-name">Site Manager</div>
-            <div class="ohp-role-btn-desc">Site safety, incidents, site-level compliance</div>
-          </div>
+          <span class="ohp-role-btn-icon">🏭</span>
+          <span><span class="ohp-role-btn-name">Site Manager</span><br><span class="ohp-role-btn-desc">Site safety, incidents, site-level compliance</span></span>
         </button>
         <button class="ohp-role-btn" onclick="window._ohpLogin('employee')">
-          <div class="ohp-role-btn-icon">👤</div>
-          <div>
-            <div class="ohp-role-btn-name">Employee</div>
-            <div class="ohp-role-btn-desc">Daily check-in, personal dashboard, support requests</div>
-          </div>
+          <span class="ohp-role-btn-icon">👤</span>
+          <span><span class="ohp-role-btn-name">Employee</span><br><span class="ohp-role-btn-desc">Daily check-in, personal dashboard, support requests</span></span>
         </button>
         <button class="ohp-role-btn" onclick="window._ohpLogin('system_admin')">
-          <div class="ohp-role-btn-icon">⚙️</div>
-          <div>
-            <div class="ohp-role-btn-name">System Administrator</div>
-            <div class="ohp-role-btn-desc">Full platform access — all modules and settings</div>
-          </div>
+          <span class="ohp-role-btn-icon">⚙️</span>
+          <span><span class="ohp-role-btn-name">System Administrator</span><br><span class="ohp-role-btn-desc">Full platform access — all modules and settings</span></span>
         </button>
       </div>
-      <p class="ohp-login-note">Demo mode — 500 employees · 15 departments · 5 sites · Full historical data</p>
+      <p class="ohp-login-note">Demo · 500 employees · 15 departments · 5 sites · Full historical data</p>
     </div>
   </div>
 </div>
 
-<!-- DASHBOARD APP -->
 <div id="ohp-app"></div>
 
 <script type="module">
-  import { initCharts } from './oh/ui/charts.js';
   import { generateAllDemoData } from "./oh/data/demo-data.js";
   import { mountDashboard }      from "./oh/ui/dashboard.js";
   import { storage, SSOT_KEYS }  from "./oh/core/storage.js";
 
-  // Seed demo data if not already seeded
   function ensureDemoData() {
-    const existing = storage.get(SSOT_KEYS.EMPLOYEES);
-    if (!existing || existing.length < 100) {
-      console.log("[OHP] Seeding demo data...");
-      const summary = generateAllDemoData();
-      console.log("[OHP] Demo data ready:", summary);
-    } else {
-      console.log("[OHP] Demo data already loaded:", existing.length, "employees");
+    try {
+      const existing = storage.get(SSOT_KEYS.EMPLOYEES);
+      if (!existing || existing.length < 100) {
+        console.log("[OHP] Seeding demo data — first load...");
+        const summary = generateAllDemoData();
+        console.log("[OHP] Demo data ready:", summary);
+      } else {
+        console.log("[OHP] Demo data present:", existing.length, "employees");
+      }
+    } catch(e) {
+      console.error("[OHP] Demo data seed error:", e);
     }
   }
 
+  // Chart.js integration — passed to dashboard as callback
+  function initCharts(container) {
+    if (typeof Chart === "undefined") return;
+    // Destroy any existing charts on canvases before re-creating
+    container.querySelectorAll("canvas[data-chart]").forEach(canvas => {
+      const existing = Chart.getChart(canvas);
+      if (existing) existing.destroy();
+      try {
+        const type   = canvas.dataset.chart;
+        const values = JSON.parse(canvas.dataset.values || "[]");
+        const labels = JSON.parse(canvas.dataset.labels || "[]");
+        const color  = canvas.dataset.color || "#1a56db";
+        if (!values.length || values.every(v => v === 0)) return;
+
+        new Chart(canvas, {
+          type: type === "doughnut" ? "doughnut" : type === "bar" ? "bar" : "line",
+          data: {
+            labels,
+            datasets: [{
+              label:           canvas.dataset.label || "",
+              data:            values,
+              backgroundColor: type === "doughnut"
+                ? ["#38a169","#dd6b20","#e53e3e","#3182ce","#805ad5","#d97706"]
+                : type === "line" ? color + "22" : color + "cc",
+              borderColor:     type === "doughnut" ? "#fff" : color,
+              borderWidth:     type === "doughnut" ? 2 : 2,
+              fill:            type === "line",
+              tension:         0.4,
+              pointRadius:     3,
+              pointHoverRadius:5
+            }]
+          },
+          options: {
+            responsive:true, maintainAspectRatio:false,
+            plugins: {
+              legend: { display: type === "doughnut", position: "right",
+                labels: { font: { size:12, family:"Inter, system-ui" }, padding:12 }},
+              tooltip: { mode:"index", intersect:false }
+            },
+            scales: type === "doughnut" ? {} : {
+              x: { grid:{display:false}, ticks:{font:{size:11},color:"#718096"} },
+              y: { beginAtZero:true, grid:{color:"#f0f4f8"}, ticks:{font:{size:11},color:"#718096"} }
+            }
+          }
+        });
+      } catch(e) { console.warn("[Chart]", canvas.dataset.chart, e.message); }
+    });
+  }
+
   window._ohpLogin = function(role) {
-    const loginDiv  = document.getElementById("login-content");
-    loginDiv.innerHTML = `
-      <div class="ohp-login-loader">
-        <div style="display:inline-block;width:36px;height:36px;border:3px solid #e2e8f0;border-top-color:#1a56db;border-radius:50%;animation:ohp-spin .7s linear infinite"></div>
-        <p>Loading platform data...</p>
-      </div>`;
+    const loginDiv = document.getElementById("login-content");
+    loginDiv.innerHTML = `<div class="ohp-login-loader"><div class="ohp-login-spinner"></div><p>Loading platform data...</p></div>`;
 
     setTimeout(() => {
       ensureDemoData();
+
       document.getElementById("ohp-login").style.display = "none";
       const app = document.getElementById("ohp-app");
       app.classList.add("visible");
-      mountDashboard(app, role, role.replace(/_/g," "), initCharts);
-    }, 600);
+
+      try {
+        mountDashboard(app, role, role, initCharts);
+      } catch(e) {
+        app.innerHTML = `<div style="padding:2rem;color:red;font-family:monospace">
+          <strong>Mount error:</strong> ${e.message}<br><pre>${e.stack}</pre>
+        </div>`;
+        console.error("[OHP Mount]", e);
+      }
+    }, 500);
   };
 
-  // PWA Service Worker
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/oh/pwa/bco-sw.js").catch(()=>{});
+    navigator.serviceWorker.register("oh/pwa/bco-sw.js").catch(()=>{});
   }
 </script>
 </body>

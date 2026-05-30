@@ -1,5 +1,6 @@
-// OHP Core — SSOT State Engine (converted from BCO Run 3)
-// All occupational health state reads/writes flow through here.
+// OHP Core — SSOT State Engine
+// Fixed: rawLog no longer called on every storage.set() to prevent localStorage overflow
+// during bulk demo data seeding. Internal state writes are silent.
 
 import { StorageAdapter } from "./storage-adapter.js";
 
@@ -25,16 +26,29 @@ export const SSOT_KEYS = {
   SUPPORT:         "ohp_support_requests"
 };
 
+// Internal set — no rawLog to avoid infinite churn during bulk writes
+function _silentSet(key, value) {
+  StorageAdapter.set(key, value);
+}
+
 export const storage = {
-  get(key)            { return StorageAdapter.get(key); },
-  set(key, value)     { StorageAdapter.set(key, value); rawLog("STATE_WRITE", { key }); },
-  update(key, fn)     { StorageAdapter.update(key, fn); rawLog("STATE_UPDATE", { key }); },
-  delete(key)         { StorageAdapter.delete(key); rawLog("STATE_DELETE", { key }); },
-  subscribe(key, cb)  { StorageAdapter.subscribe(key, cb); }
+  get(key)           { return StorageAdapter.get(key); },
+  set(key, value)    { _silentSet(key, value); },
+  update(key, fn)    { StorageAdapter.update(key, fn); },
+  delete(key)        { StorageAdapter.delete(key); },
+  subscribe(key, cb) { return StorageAdapter.subscribe(key, cb); }
 };
 
+// rawLog — appends to audit log; called explicitly by subsystems, NOT by storage.set
 export function rawLog(type, payload, module = "CORE", source = "system") {
-  const raw = JSON.parse(localStorage.getItem(SSOT_KEYS.LOGS) || "[]");
-  raw.push({ id: crypto.randomUUID(), type, module, payload, source, timestamp: new Date().toISOString() });
-  localStorage.setItem(SSOT_KEYS.LOGS, JSON.stringify(raw));
+  try {
+    const raw = JSON.parse(localStorage.getItem(SSOT_KEYS.LOGS) || "[]");
+    // Keep log bounded to last 500 entries to avoid localStorage overflow
+    if (raw.length > 500) raw.splice(0, raw.length - 500);
+    raw.push({ id: crypto.randomUUID(), type, module, payload, source, timestamp: new Date().toISOString() });
+    localStorage.setItem(SSOT_KEYS.LOGS, JSON.stringify(raw));
+  } catch(e) {
+    // Silently swallow log errors — never let logging break the app
+    console.warn("[OHP] rawLog overflow:", e.message);
+  }
 }
