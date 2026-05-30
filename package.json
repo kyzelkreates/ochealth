@@ -1,0 +1,13 @@
+{
+  "name": "occhealth-pro",
+  "version": "1.0.0",
+  "description": "OccHealth Pro — Occupational Health Platform. Converted from BCO Core.",
+  "type": "module",
+  "main": "oh/index.js",
+  "scripts": {
+    "start": "echo 'OccHealth Pro is a static JS application. Open index.html in a browser or deploy via Vercel/Netlify.'"
+  },
+  "keywords": ["occupational-health", "employee-wellbeing", "fatigue", "stress", "compliance", "return-to-work", "hr", "safety"],
+  "author": "Kyzel Kreates",
+  "license": "MIT"
+}
